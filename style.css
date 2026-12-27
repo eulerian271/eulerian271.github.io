@@ -4,6 +4,10 @@ html {
     font-family: "Georgia", serif;
 }
 
+body {
+    margin: 2em;
+}
+
 h1 {
     color: #6030c0;
 }
