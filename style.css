@@ -3,13 +3,24 @@ html {
 }
 
 body {
-    margin-left: 2em;
+    width: 70rem;
+    margin: 0;
+    margin-right: auto;
+    padding: 0 2rem 2rem 2rem;
+    text-align: left;
 }
 
 h1 {
-    color: #6040c0;
+    margin: 0;
+    padding-top: 2rem;
+    color: hsl(255 50% 50%);
     font-family: "Georgia", serif;
     font-size: 2.7rem;
+    user-select: none;
+}
+
+h1 span {
+    cursor: pointer;
 }
 
 p {
@@ -20,5 +31,5 @@ p {
 }
 
 a {
-    color: #5070c0;
+    color: hsl(215 50% 50%);
 }
