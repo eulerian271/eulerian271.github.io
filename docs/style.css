@@ -1,0 +1,90 @@
+html {
+    background-color: #282828;
+}
+
+body {
+    margin: 0;
+    margin-right: auto;
+    text-align: left;
+}
+
+.top {
+    display: flex;
+    gap: 1rem;
+    min-height: 100vh;
+}
+
+aside {
+    display: flex;
+}
+
+nav {
+    background-color: #181818;
+    padding: 2rem;
+    padding-right: 3rem;
+}
+
+nav h1 {
+    color: hsl(255 50% 50%);
+    margin: 0;
+    font-family: "Courier New", monospace;
+    font-size: 2.7rem;
+    user-select: none;
+}
+
+nav h1 span {
+    cursor: pointer;
+}
+
+nav ul {
+    margin: 0;
+    padding-top: 1.5rem;
+    padding-left: 0.5rem;
+    list-style-type: none;
+    font-size: 1.5rem;
+    line-height: 1.5;
+}
+
+nav a {
+    color: hsl(215 50% 70%);
+    font-family: "Courier New", monospace;
+}
+
+main {
+    flex: 1;
+    padding: 2rem;
+    padding-left: 3rem;
+    max-width: 52rem;
+}
+
+main h1 {
+    color: #e0e0e0;
+    margin: 0;
+    padding-top: 1rem;
+    font-family: "Georgia", serif;
+    font-size: 2.5rem;
+}
+
+main h2 {
+    color: #e0e0e0;
+    margin: 0;
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+    font-family: "Georgia", serif;
+    font-size: 1.75rem;
+}
+
+main p {
+    color: #e0e0e0;
+    font-family: "Georgia", serif;
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+main a {
+    color: hsl(215 50% 60%);
+}
+
+.home p {
+    font-family: "Courier New", monospace;
+}

@@ -1,6 +1,10 @@
 from dataclasses import dataclass, field
+
+import shutil
 from pathlib import Path
 import pathspec
+
+from markdown import markdown
 from titlecase import titlecase
 
 ROOT = Path(__file__).parent
@@ -41,10 +45,17 @@ ENCODING = "utf-8"
 LAYOUT = (ROOT / "layout.html").read_text(encoding=ENCODING)
 NAV_OUTER_TAG = "ul"
 NAV_ITEM_TAG = "li"
-HOME_TITLE = "Home"
+HOME_FILENAME = "home"
 PAGENAME_PLACEHOLDER = r"{{pagename}}"
 NAV_PLACEHOLDER = r"{{nav}}"
+MAIN_CLASS_PLACEHOLDER = r"{{main_class}}"
 CONTENT_PLACEHOLDER = r"{{content}}"
+
+
+def not_a_directory_err(
+    path: Path,
+) -> str :
+    return f"Input must be directory (was {path})"
 
 
 @dataclass
@@ -59,7 +70,7 @@ def get_file_tree(
 ) -> Node :
     if not folder.is_dir():
         raise ValueError(
-            "`folder` must be directory"
+            not_a_directory_err(folder)
         )
     root = root or folder
     node = Node(folder.relative_to(root), is_dir=True)
@@ -105,7 +116,8 @@ def make_nav(
         for child in root_node.children
         if child.is_dir
     }
-    links = [f"<a href=\"/\">{HOME_TITLE}</a>"] + [
+    home_title = filename_to_title(HOME_FILENAME)
+    links = [f"<a href=\"/\">{home_title}</a>"] + [
         f"<a href=\"/{page}/\">{title}</a>"
         for page, title in pages.items()
     ]
@@ -116,54 +128,105 @@ def make_nav(
     return f"<{NAV_OUTER_TAG}>\n{"\n".join(items)}\n</{NAV_OUTER_TAG}>"
     
 def make_index(
-    folder: Path,
+    rel_folder: Path,
+    src: Path,
     nav: str,
 ) -> str :
+    folder = src / rel_folder
     if not folder.is_dir():
         raise ValueError(
-            "`folder` must be directory"
+            not_a_directory_err(folder)
         )
     if not (index := get_index(folder)):
         raise FileNotFoundError(
-            "Requested folder has no index file"
+            f"Requested folder has no index file ({folder})"
         )
-    pagename = filename_to_title(folder.name)
+    if rel_folder == Path("."):
+        page = HOME_FILENAME
+    else:
+        page = folder.name
+    pagename = filename_to_title(page)
     content = index.read_text(encoding=ENCODING)
+    if index.suffix == ".md":
+        content = markdown(content)
     return LAYOUT.replace(
         PAGENAME_PLACEHOLDER, pagename,
     ).replace(
         NAV_PLACEHOLDER, nav,
     ).replace(
+        MAIN_CLASS_PLACEHOLDER, page,
+    ).replace(
         CONTENT_PLACEHOLDER, content,
     )
 
-def build(
-    src_node: Node,
+def build_node(
+    node: Node,
+    src_root: Path,
     dest: Path,
-    nav: str = None,
+    nav: str = "",
 ) -> None :
-    if not nav:
-        nav = make_nav(src_node)
+    if node.path == Path(".") or not nav:
+        nav = make_nav(node)
     new_index = dest / INDEX_DEFAULT
     new_index.write_text(
         make_index(
-            SRC / src_node.path,
-            nav
+            node.path,
+            src_root,
+            nav,
         ),
         encoding=ENCODING,
     )
-    for child in src_node.children:
-        if child.is_dir:
+    for child in node.children:
+        if child.path.name not in INDEX_FILES:
             new_dest = dest / child.path
-            new_dest.mkdir()
-            build(child, new_dest)
+            if child.is_dir:
+                new_dest.mkdir()
+                build_node(
+                    child,
+                    src_root,
+                    new_dest,
+                    nav,
+                )
+            else:
+                new_src = src_root / child.path
+                shutil.copy2(
+                    new_src,
+                    new_dest,
+                )
+
+def clear(
+    folder: Path,
+) -> None :
+    if not folder.is_dir():
+        raise ValueError(
+            not_a_directory_err(folder)
+        )
+    for item in folder.iterdir():
+        if item.is_dir() and not item.is_symlink():
+            shutil.rmtree(item)
         else:
-            # TODO: copy file but ignore index files
-            ...
+            item.unlink()
+
+def build(
+    src: Path,
+    dest: Path,
+) -> None :
+    if dest.is_dir():
+        clear(dest)
+    root_node = get_file_tree(src)
+    build_node(
+        root_node,
+        src,
+        dest,
+    )
 
 
 
 if __name__ == "__main__":
 
-    root_node = get_file_tree(SRC)
-    show(root_node)
+    assert DOCS == ROOT / "docs"
+
+    build(
+        SRC,
+        DOCS,
+    )
