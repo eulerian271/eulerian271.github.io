@@ -1,5 +1,6 @@
 html {
     background-color: #282828;
+    overscroll-behavior: none;
 }
 
 body {
@@ -8,10 +9,11 @@ body {
     text-align: left;
 }
 
-.top {
+.top_container {
     display: flex;
     gap: 1rem;
-    min-height: 100vh;
+    /* min-height: 100vh; */
+    height: 100vh;
 }
 
 aside {
@@ -52,9 +54,14 @@ nav a {
 
 main {
     flex: 1;
+    overflow-y: auto;
+}
+
+.content {
+    max-width: 50rem;
     padding: 2rem;
     padding-left: 3rem;
-    max-width: 52rem;
+    padding-right: 3rem;
 }
 
 main h1 {
